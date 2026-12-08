@@ -4,6 +4,7 @@ import { LibrariesService } from '../../services/libraries-service';
 import { LibraryRequest } from '../../interfaces/library-request';
 import {ScheduleRequest} from '../../interfaces/schedule-request';
 import {Router} from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';  
 
 @Component({
   selector: 'app-add-library-form',
@@ -14,6 +15,7 @@ import {Router} from '@angular/router';
 })
 export class AddLibraryForm {
   fb = inject(FormBuilder);
+  snackBar = inject(MatSnackBar);
   router = inject(Router)
   libraryService = inject(LibrariesService);
 
@@ -56,9 +58,12 @@ export class AddLibraryForm {
       computers: this.addLibraryForm.value.computers!,
       schedule: this.addLibraryForm.value.schedule! as ScheduleRequest[],
     };
-    this.libraryService.createLibrary(request).subscribe();
+    this.libraryService.createLibrary(request).subscribe(()=>{
+      this.snackBar.open('Library created successfully!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+  });
     this.router.navigateByUrl('/admin/libraries');
   }
-
-
 }

@@ -17,6 +17,7 @@ import {BookCopyRequest} from '../../interfaces/book-copy-create-request';
 import {LibraryData} from '../../interfaces/library-data';
 import {LibrariesService} from '../../services/libraries-service';
 import {Router} from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';  
 
 @Component({
   selector: 'app-add-book-form',
@@ -29,6 +30,7 @@ import {Router} from '@angular/router';
 export class AddBookForm {
   fb = inject(FormBuilder);
   router = inject(Router)
+  snackBar = inject(MatSnackBar);
   authorService = inject(AuthorSerivce);
   libraryService = inject(LibrariesService);
   filterService = inject(FilterService);
@@ -122,10 +124,20 @@ export class AddBookForm {
       genreNames: this.searchedGenres
     };
     if (this.category.value === 'Copy') {
-      this.bookCopiesService.createBook(copyRequest).subscribe();
+      this.bookCopiesService.createBook(copyRequest).subscribe(()=>{
+      this.snackBar.open('Library created successfully!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+  });
     }
     else {
-      this.ebooksService.createBook(ebookRequest).subscribe();
+      this.ebooksService.createBook(ebookRequest).subscribe(()=>{
+      this.snackBar.open('Library created successfully!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+  });
     }
     this.router.navigateByUrl('/admin/books');
   }
@@ -146,7 +158,6 @@ export class AddBookForm {
     this.searchedAuthors.push(event.option.value);
     this.author.setValue('');
   }
-
   
   addGenre(event: MatChipInputEvent): void {
     const value = (event.value || '').trim();

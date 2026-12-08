@@ -29,7 +29,7 @@ namespace DataAccessLayer.Repositories
         public async Task<List<Borrowing>> GetByUserAsync(Guid userId)
         {
             List<Borrowing> reservationList = await _libraryDbContext.Borrowings
-                //.Where(r => r.UserId == userId)
+                .Where(r => r.UserId == userId)
                 .Include(r => r.BookCopy).ToListAsync();
             return reservationList;
         }

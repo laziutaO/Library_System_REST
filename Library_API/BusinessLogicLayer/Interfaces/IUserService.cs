@@ -11,7 +11,7 @@ namespace BusinessLogicLayer.Interfaces
     public interface IUserService
     {
         Task<UserGetResponce> GetCurrentAsync(ClaimsPrincipal claims);
-        Task<IEnumerable<UserGetResponce>> GetAllUsersAsync();
+        Task<IEnumerable<UserSimpleGetResponce>> GetAllUsersAsync();
         Task<UserGetResponce?> GetUserAsync(Guid id);
         Task<UserGetResponce?> UpdateUserAsync(Guid id, UserUpdateRequest request);
         Task<UserGetResponce?> DeleteUserAsync(Guid id);

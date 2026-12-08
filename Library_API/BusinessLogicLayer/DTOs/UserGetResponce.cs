@@ -12,5 +12,7 @@ namespace BusinessLogicLayer.DTOs
         string lastName,
         string userName,
         string email,
+        string phone,
+        string role,
         bool isBlocked);
 }

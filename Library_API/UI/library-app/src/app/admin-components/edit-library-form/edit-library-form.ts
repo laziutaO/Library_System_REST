@@ -5,6 +5,8 @@ import { ScheduleRequest } from '../../interfaces/schedule-request';
 import { ActivatedRoute } from '@angular/router';
 import { LibraryData } from '../../interfaces/library-data';
 import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-edit-library-form',
@@ -14,12 +16,13 @@ import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angu
 })
 export class EditLibraryForm {
   fb = inject(FormBuilder);
+  router = inject(Router);
   libraryService = inject(LibrariesService);
   route = inject(ActivatedRoute)
   libraryId: string
   libraryData!: LibraryData
 
-  constructor() {
+  constructor(private snackBar: MatSnackBar) {
     this.libraryId = this.route.snapshot.paramMap.get('id')!;
   }
   days = [
@@ -75,6 +78,12 @@ export class EditLibraryForm {
         computers: this.editLibraryForm.value.computers!,
         schedule: this.editLibraryForm.value.schedule! as ScheduleRequest[],
       };
-      this.libraryService.updateLibrary(this.libraryId, request).subscribe();
-    }
+      this.libraryService.updateLibrary(this.libraryId, request).subscribe(()=>{
+        this.snackBar.open('Library updated successfully!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+  });
+      this.router.navigateByUrl('/admin/libraries');
   }
+}

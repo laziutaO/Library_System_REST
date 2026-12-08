@@ -1,0 +1,59 @@
+<div id="container">
+    <section id="options">
+        <a class ="add-button" [routerLink]="['add']">Add Borrowing</a>
+        <form class="search-bar">
+        <input type="text" placeholder="Search borrowings by user" [value]="filterService.filterBorrowing()"
+            (input)="filterService.filterBorrowing.set($any($event.target).value)">
+    </form>
+    </section>
+    <form>
+    <section class="input-chips">
+        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectUser($event)">
+            @for (user of filteredUsersList(); track user) {
+            <mat-option [value]="user.userName">{{user.userName}}</mat-option>
+            }
+        </mat-autocomplete>
+        <mat-form-field>
+            <input type="text" placeholder="Search borrowings by user" [value]="filterService.filterUsers()"
+            (input)="filterService.filterUsers.set($any($event.target).value)">
+        </mat-form-field>
+        <button class="alter-button" (click)="deleteBorrowing(borrowing.id)">Delete</button>
+    </section>
+    <section class="input-chips">
+        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectBook($event)">
+            @for (book of filteredBooksList(); track book) {
+            <mat-option [value]="book.title">{{book.title}}</mat-option>
+            }
+        </mat-autocomplete>
+        <mat-form-field>
+            <input type="text" placeholder="Search borrowings by book" [value]="filterService.filterBookBorrowing()"
+            (input)="filterService.filterBookBorrowing.set($any($event.target).value)">
+        </mat-form-field>
+    </section>
+</form>
+    <table class="book-table">
+        <tr>
+            <th>Book Title</th>
+            <th>Library Name</th>
+            <th>Borrowed Date</th>
+            <th>Due Date</th>
+            <th>Returned At</th>
+            <th>Is Overdue</th>
+            <th>Actions</th>
+        </tr>
+        @for(borrowing of filteredBorrowingsList(); track borrowing.id){
+        <tr>
+            <td>{{borrowing.bookTitle}}</td>
+            <td>{{borrowing.libraryName}}</td>
+            <td>{{borrowing.borrowedDate}}</td>
+            <td>{{borrowing.dueDate}}</td>
+            <td>{{borrowing.returnedAt}}</td>
+            <td>{{borrowing.isOverdue}}</td>
+           
+            <td class="actions-column">
+                <button class="alter-button" (click)="deleteBorrowing(borrowing.id)">Delete</button>
+            </td>
+            }
+    </table>
+</div>   
+

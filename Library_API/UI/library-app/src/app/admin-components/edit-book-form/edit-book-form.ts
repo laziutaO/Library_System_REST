@@ -20,6 +20,7 @@ import { ActivatedRoute } from '@angular/router';
 import { BooksFacadeService } from '../../services/books-facade-service';
 import { BookData } from '../../interfaces/book-data';
 import { Router } from '@angular/router';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-edit-book-form',
@@ -86,7 +87,8 @@ export class EditBookForm {
   });
 
   constructor(private route: ActivatedRoute,
-    private booksFacade: BooksFacadeService) {
+    private booksFacade: BooksFacadeService,
+  private snackBar: MatSnackBar) {
     this.type = this.route.snapshot.queryParamMap.get('type') as "ebook" | "copy";
     this.bookId = this.route.snapshot.paramMap.get('id')!;
   }
@@ -152,10 +154,20 @@ export class EditBookForm {
       genreNames: this.searchedGenres
     };
     if (this.type === 'copy') {
-      this.bookCopiesService.updateBook(this.bookId, copyRequest).subscribe();
+      this.bookCopiesService.updateBook(this.bookId, copyRequest).subscribe(()=>{
+        this.snackBar.open('Book updated successfully!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+  });
     }
     else {
-      this.ebooksService.updateBook(this.bookId, ebookRequest).subscribe();
+      this.ebooksService.updateBook(this.bookId, ebookRequest).subscribe(()=>{
+        this.snackBar.open('Ebook updated successfully!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+  });
     }
     this.router.navigateByUrl('/admin/books');
   }

@@ -12,9 +12,27 @@ export class FilterService {
   public filterAuthors = signal('');
   public filterGenres = signal('');
   public filterUsers = signal('');
+  public filterBorrowing = signal('');
+  public filterBookBorrowing = signal('');
 
    debouncedFilterText = toSignal(
     toObservable(this.filterText).pipe(
+      debounceTime(200),        
+      distinctUntilChanged(),     
+      map(value => value.trim())  
+    ),
+    { initialValue: '' }
+  );
+  debouncedFilterBook = toSignal(
+    toObservable(this.filterBookBorrowing).pipe(
+      debounceTime(200),        
+      distinctUntilChanged(),     
+      map(value => value.trim())  
+    ),
+    { initialValue: '' }
+  );
+  debouncedFilterBorrowing = toSignal(
+    toObservable(this.filterBorrowing).pipe(
       debounceTime(200),        
       distinctUntilChanged(),     
       map(value => value.trim())  

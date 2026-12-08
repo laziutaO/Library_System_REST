@@ -4,6 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { FilterService } from '../../services/filter-service';
 import {UserService} from '../../services/user-service'
 import {UserUpdateRequest} from '../../interfaces/user-update-request';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-users-manage',
@@ -14,12 +15,13 @@ import {UserUpdateRequest} from '../../interfaces/user-update-request';
 export class UsersManage {
   usersList= signal<UserData[]>([]);
 
-  public filteredBooksList = computed(()=>this.usersList()
+  public filteredUsersList = computed(()=>this.usersList()
   .filter(user => user.userName.toLowerCase()
   .includes(this.filterService.debouncedFilterUsers().toLowerCase())));
 
   constructor(private userService: UserService,
-    public filterService: FilterService) {
+    public filterService: FilterService,
+    private snackBar: MatSnackBar) {
   }
    ngOnInit(): void {
     this.userService.getAllUsers().subscribe((data) => {
@@ -30,8 +32,13 @@ export class UsersManage {
   deleteUser(userId: string): void {
     this.userService.deleteUser(userId).subscribe(() => {
       this.usersList.set(this.usersList().filter(user => user.id !== userId));
-    });
-  }
+      this.snackBar.open('User deleted successfully!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+  });
+    }
+  
   blockUser(userId: string): void {
     const request: UserUpdateRequest = {
       isBlocked: true
@@ -49,6 +56,11 @@ export class UsersManage {
     });
   }
   promoteUser(userId: string, role: string): void {
-    this.userService.updateRole(userId, role).subscribe();
+    this.userService.updateRole(userId, role).subscribe(() => 
+      this.snackBar.open('Promotion successful!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+      );
   }
 }

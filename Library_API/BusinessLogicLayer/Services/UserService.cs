@@ -23,12 +23,19 @@ namespace BusinessLogicLayer.Services
             {
                 throw new UnauthorizedAccessException();
             }
+            var roles = await _userManager.GetRolesAsync(user);
+            if(roles == null)
+            {
+                throw new Exception("User has no role");
+            }
             return new(
                 user.Id.ToString(),
                 user.FirstName,
                 user.LastName,
                 user.UserName,
                 user.Email,
+                user.PhoneNumber,
+                roles.FirstOrDefault(),
                 user.IsBlocked
             );
         }
@@ -38,6 +45,11 @@ namespace BusinessLogicLayer.Services
             var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
                 return null;
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles == null)
+            {
+                throw new Exception("User has no role");
+            }
             await _userManager.DeleteAsync(user);
             return new(
                 user.Id.ToString(),
@@ -45,20 +57,23 @@ namespace BusinessLogicLayer.Services
                 user.LastName,
                 user.UserName,
                 user.Email,
+                user.PhoneNumber,
+                roles.FirstOrDefault(),
                 user.IsBlocked
             );
         }
 
-        public async Task<IEnumerable<UserGetResponce>> GetAllUsersAsync()
+        public async Task<IEnumerable<UserSimpleGetResponce>> GetAllUsersAsync()
         {
             var users = await _userManager.Users.ToListAsync();
 
-            return users.Select(user => new UserGetResponce(
+            return users.Select(user => new UserSimpleGetResponce(
                 user.Id.ToString(),
                 user.FirstName,
                 user.LastName,
                 user.UserName,
                 user.Email,
+                user.PhoneNumber,
                 user.IsBlocked
             ));
         }
@@ -68,12 +83,19 @@ namespace BusinessLogicLayer.Services
             var user = await _userManager.FindByIdAsync(id.ToString());
             if (user == null)
                 return null;
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles == null)
+            {
+                throw new Exception("User has no role");
+            }
             return new(
                 user.Id.ToString(),
                 user.FirstName,
                 user.LastName,
                 user.UserName,
                 user.Email,
+                user.PhoneNumber,
+                roles.FirstOrDefault(),
                 user.IsBlocked
             );
         }
@@ -85,13 +107,20 @@ namespace BusinessLogicLayer.Services
                 return null;
             user.IsBlocked = request.isBlocked;
             var result = await _userManager.UpdateAsync(user);
-            if(result.Succeeded)
+            var roles = await _userManager.GetRolesAsync(user);
+            if (roles == null)
+            {
+                throw new Exception("User has no role");
+            }
+            if (result.Succeeded)
                 return new(
                 user.Id.ToString(),
                 user.FirstName,
                 user.LastName,
                 user.UserName,
                 user.Email,
+                user.PhoneNumber,
+                roles.FirstOrDefault(),
                 request.isBlocked
                 );
             throw new Exception(string.Join("; ", result.Errors.Select(e => e.Description)));

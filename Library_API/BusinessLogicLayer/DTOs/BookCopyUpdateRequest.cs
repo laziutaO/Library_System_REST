@@ -7,15 +7,15 @@ using System.Threading.Tasks;
 
 namespace BusinessLogicLayer.DTOs
 {
-    public record class BookCopyUpdateRequest(string Title,
-        string ISBN,
-        string Publisher,
-        int Year,
-        int PagesCount,
-        string Description,
-        string CoverImageUrl,
-        BookStatus Status,
-        List<string> AuthorNames,
-        List<string> GenreNames,
-        List<string> LibraryNames);
+    public record class BookCopyUpdateRequest(string title,
+        string isbn,
+        string publisher,
+        int year,
+        int pagesCount,
+        string description,
+        string coverImageUrl,
+        BookStatus status,
+        List<string> authorNames,
+        List<string> genreNames,
+        List<string> libraryNames);
 }

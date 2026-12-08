@@ -1,9 +1,9 @@
 import { Component, OnInit, signal, computed, effect } from '@angular/core';
 import { LibrariesService } from '../../services/libraries-service';
-import { BookData } from '../../interfaces/book-data';
 import { Router, RouterLink } from '@angular/router';
 import { FilterService } from '../../services/filter-service';
 import { LibraryData } from '../../interfaces/library-data';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-libraries-manage',
@@ -18,7 +18,8 @@ export class LibrariesManage {
   .includes(this.filterService.debouncedFilterLibrary().toLowerCase())));
 
   constructor(private libsService: LibrariesService,
-    public filterService: FilterService) {
+    public filterService: FilterService,
+    private snackBar: MatSnackBar ) {
   }
   
   ngOnInit(): void {
@@ -30,7 +31,11 @@ export class LibrariesManage {
   deleteLibrary(libraryId: string): void {
     this.libsService.deleteLibrary(libraryId).subscribe(() => {
       this.librariesList.set(this.librariesList().filter(library => library.id !== libraryId));
-    });
+    this.snackBar.open('Library deleted successfully!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+  });
   }
 }
 

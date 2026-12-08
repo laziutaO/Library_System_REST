@@ -41,14 +41,14 @@ namespace BusinessLogicLayer.Mapping
 
         public static void UpdateRequestToBookCopy(this BookCopyUpdateRequest request, BookCopy book)
         {
-            book.Title = request.Title;
-            book.ISBN = request.ISBN;
-            book.Publisher = request.Publisher;
-            book.Year = request.Year;
-            book.PagesCount = request.PagesCount;
-            book.Description = request.Description;
-            book.CoverImageUrl = request.CoverImageUrl;
-            book.Status = request.Status;
+            book.Title = request.title;
+            book.ISBN = request.isbn;
+            book.Publisher = request.publisher;
+            book.Year = request.year;
+            book.PagesCount = request.pagesCount;
+            book.Description = request.description;
+            book.CoverImageUrl = request.coverImageUrl;
+            book.Status = request.status;
         }
     }
 }

@@ -47,9 +47,9 @@ namespace BusinessLogicLayer.Services
             }
 
             book_info.UpdateRequestToBookCopy(book);
-            await _authorRepository.CreateMissingAsync(book_info.AuthorNames);
-            await _genreRepository.CreateMissingAsync(book_info.GenreNames);
-            await _bookCopyRepository.UpdateAsync(book, book_info.AuthorNames, book_info.GenreNames, book_info.LibraryNames);
+            await _authorRepository.CreateMissingAsync(book_info.authorNames);
+            await _genreRepository.CreateMissingAsync(book_info.genreNames);
+            await _bookCopyRepository.UpdateAsync(book, book_info.authorNames, book_info.genreNames, book_info.libraryNames);
             var bookCopyDto = book.BookCopyToGetDto();
             return bookCopyDto;
         }

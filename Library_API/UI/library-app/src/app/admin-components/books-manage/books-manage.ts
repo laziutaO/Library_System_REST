@@ -4,6 +4,7 @@ import { BookCopiesService } from '../../services/book-copies-service';
 import { BookData } from '../../interfaces/book-data';
 import { Router, RouterLink } from '@angular/router';
 import { FilterService } from '../../services/filter-service';
+import { MatSnackBar } from '@angular/material/snack-bar';
 
 @Component({
   selector: 'app-books-manage',
@@ -19,7 +20,8 @@ export class BooksManage {
 
   constructor(private ebooksService: EbooksService,
     private bookCopiesService: BookCopiesService,
-    public filterService: FilterService) {
+    public filterService: FilterService,
+  private snackBar: MatSnackBar) {
 
   }
   ngOnInit(): void {
@@ -36,11 +38,20 @@ export class BooksManage {
     if (type === "ebook") {
       this.ebooksService.deleteBook(bookId.toString()).subscribe(() => {
         this.bookList.set(this.bookList().filter(book => book.id !== bookId));
-      });
+      this.snackBar.open('Book deleted successfully!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+  });
     } else if (type === "copy") {
       this.bookCopiesService.deleteBook(bookId.toString()).subscribe(() => {
         this.bookList.set(this.bookList().filter(book => book.id !== bookId));
-      });
+        this.snackBar.open('Book deleted successfully!', 'Close', 
+        { duration: 3000,
+          horizontalPosition: 'right'
+        })
+  });
+    
     }
   }
 }

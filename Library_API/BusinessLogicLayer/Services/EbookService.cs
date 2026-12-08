@@ -35,9 +35,9 @@ namespace BusinessLogicLayer.Services
             }
 
             book_info.UpdateDtoToEBook(book);
-            await _authorRepository.CreateMissingAsync(book_info.AuthorNames);
-            await _genreRepository.CreateMissingAsync(book_info.GenreNames);
-            await _eBookRepository.UpdateAsync(book, book_info.AuthorNames, book_info.GenreNames);
+            await _authorRepository.CreateMissingAsync(book_info.authorNames);
+            await _genreRepository.CreateMissingAsync(book_info.genreNames);
+            await _eBookRepository.UpdateAsync(book, book_info.authorNames, book_info.genreNames);
             var ebookDto = book.EbookToGetResponce();
             return ebookDto;
         }
