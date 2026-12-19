@@ -14,8 +14,12 @@ namespace BusinessLogicLayer.Mapping
         public static BorrowingGetRequest BorrowingToGetDto(this Borrowing borrowing)
         {
             return new(
+                borrowing.BookCopyId,
                 borrowing.BookCopy.Title,
                 borrowing.LibraryId,
+                borrowing.Library.Name,
+                borrowing.UserId,
+                borrowing.User.LastName,
                 borrowing.BorrowedDate,
                 borrowing.DueDate,
                 borrowing.ReturnedAt,

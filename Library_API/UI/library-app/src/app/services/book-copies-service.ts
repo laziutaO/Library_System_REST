@@ -37,5 +37,11 @@ export class BookCopiesService{
   updateBook(id: string, request: BookCopyRequest): Observable<any> {
     return this.http.put(`${this.apiUrl}/${id}`, request);
   }
+  getBookByKeyword(keyword: string): Observable<BookData[]> { 
+    return this.http.get<BooksResponce>(`${this.apiUrl}/search`, {
+      params: { keyword }
+    })
+    .pipe(map(res => res["books"].map(b => ({ ...b, type: 'copy' as const }))));
+  }
 
 }

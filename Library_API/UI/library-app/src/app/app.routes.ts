@@ -41,6 +41,7 @@ export const routes: Routes = [
             {path: 'books/add', component: AddBookForm },
             {path: 'libraries/edit/:id', component: EditLibraryForm },
             {path: 'libraries/add', component: AddLibraryForm },
+            {path: 'borrowings/add', component: AddLibraryForm },
         ]
     }
 ];

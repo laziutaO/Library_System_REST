@@ -24,6 +24,8 @@ namespace DataAccessLayer.Entities
 
      
         public BookCopy BookCopy { get; set; } = null!;
+        public Library Library { get; set; } = null!;
+        public ApplicationUser User { get; set; } = null!;
 
     }
 }

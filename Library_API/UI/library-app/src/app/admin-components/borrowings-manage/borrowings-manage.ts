@@ -16,7 +16,7 @@ import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angu
 @Component({
   selector: 'app-borrowings-manage',
   imports: [ MatFormFieldModule,
-       MatAutocompleteModule],
+       MatAutocompleteModule, RouterLink],
   templateUrl: './borrowings-manage.html',
   styleUrl: './borrowings-manage.css',
 })
@@ -36,6 +36,9 @@ export class BorrowingsManage {
     .filter(book => book.title.toLowerCase()
       .includes(this.filterService.debouncedFilterBooks().toLowerCase())));
 
+  public filteredBorrowingsList = computed(()=> this.borrowingsList()
+    .filter(borrowing => borrowing.bookTitle.toLowerCase()
+    .includes(this.filterService.debouncedFilterBorrowing().toLowerCase())));
   constructor(private userService: UserService,
     private bookCopiesService: BookCopiesService,
     private borrowingsService: BorrowingsService,
@@ -80,3 +83,4 @@ export class BorrowingsManage {
       this.borrowingsList.set([...this.borrowingsList(), ...borrowings]);
     });
   }
+}

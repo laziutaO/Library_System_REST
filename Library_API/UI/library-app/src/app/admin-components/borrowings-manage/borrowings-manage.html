@@ -17,7 +17,7 @@
             <input type="text" placeholder="Search borrowings by user" [value]="filterService.filterUsers()"
             (input)="filterService.filterUsers.set($any($event.target).value)">
         </mat-form-field>
-        <button class="alter-button" (click)="deleteBorrowing(borrowing.id)">Delete</button>
+        <!--<button class="alter-button" (click)="deleteBorrowing(borrowing.id)">Delete</button>-->
     </section>
     <section class="input-chips">
         <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectBook($event)">

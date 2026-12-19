@@ -19,9 +19,14 @@ export class Browse implements OnInit {
   genreList: GenreData[] = [];
   booksList = signal<BookData[]>([]);
   selectedGenre: string = "All Books";
-  searchedBooks = computed(()=>this.booksList()
-  .filter(book => book.title.toLowerCase()
-  .includes(this.filterService.debouncedFilterText().toLowerCase())));
+  searchedBooks = computed(() => {
+    const keyword = this.filterService.debouncedFilterText().toLowerCase();
+
+    return this.booksList().filter(book =>
+      book.title.toLowerCase().includes(keyword) ||
+      book.authorNames?.some(author => author.toLowerCase().includes(keyword))
+    );
+  });
 
   constructor(private genresService: GenresService,
     private ebooksService: EbooksService,

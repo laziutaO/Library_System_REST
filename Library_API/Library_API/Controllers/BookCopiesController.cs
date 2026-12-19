@@ -3,6 +3,7 @@ using BusinessLogicLayer.Interfaces;
 using BusinessLogicLayer.Mapping;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using System.Runtime.CompilerServices;
 
 namespace Library_API.Controllers
@@ -48,7 +49,23 @@ namespace Library_API.Controllers
             };
             return Ok(output);
         }
+        [HttpGet("search")]
+        public async Task<IActionResult> SearchBooks(
+    [FromQuery] string title)
+        {
+            var books = await _context.Books
+                .AsNoTracking()
+                .Where(b => b.Title.Contains(title))
+                .OrderBy(b => b.Title)
+                .Select(b => new BookSearchResponse(
+                    b.Id,
+                    b.Title
+                ))
+                .Take(10)
+                .ToListAsync();
 
+            return Ok(books);
+        }
         [HttpGet]
         [Route("search")]
         public async Task<IActionResult> GetBookCopyByKeyword([FromQuery] string keyword)

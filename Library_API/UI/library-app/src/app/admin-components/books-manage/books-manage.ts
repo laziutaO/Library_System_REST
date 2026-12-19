@@ -13,7 +13,7 @@ import { MatSnackBar } from '@angular/material/snack-bar';
   styleUrl: './books-manage.css',
 })
 export class BooksManage {
-  bookList= signal<BookData[]>([]);
+  bookList = signal<BookData[]>([]);
   public filteredBooksList = computed(()=>this.bookList()
   .filter(book => book.title.toLowerCase()
   .includes(this.filterService.debouncedFilterBooks().toLowerCase())));
