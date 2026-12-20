@@ -52,7 +52,7 @@ namespace Library_API.Controllers
         //[Authorize(Roles = "User")]
         [HttpGet]
         [Route("search")]
-        public async Task<IActionResult> GetBooksByKeyword([FromBody] string keyword)
+        public async Task<IActionResult> GetBooksByKeyword([FromQuery] string keyword)
         {
             keyword = keyword ?? string.Empty;
        

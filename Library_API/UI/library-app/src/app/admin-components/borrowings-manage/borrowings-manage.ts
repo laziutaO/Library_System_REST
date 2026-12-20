@@ -83,4 +83,18 @@ export class BorrowingsManage {
       this.borrowingsList.set([...this.borrowingsList(), ...borrowings]);
     });
   }
+
+  searchByBook(): void {
+    const currentBook = this.book.value;
+
+    if (!currentBook) {
+      this.borrowingsList.set([]);
+      return;
+    }
+
+    this.borrowingsService.getborrowingByBook(currentBook).subscribe((data) => {
+      const borrowings = Array.isArray(data) ? data : [data];
+      this.borrowingsList.set([...this.borrowingsList(), ...borrowings]);
+    });
+  }
 }

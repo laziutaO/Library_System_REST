@@ -1,12 +1,11 @@
 import { Component, OnInit, signal, computed, effect } from '@angular/core';
+import { forkJoin } from 'rxjs';
 import { GenresService } from '../services/genres-service';
 import { GenreData } from '../interfaces/genre-data';
 import { BookData } from '../interfaces/book-data';
 import { EbooksService } from '../services/ebooks-service';
 import { BookCopiesService } from '../services/book-copies-service';
 import { BookPanel } from '../book-panel/book-panel';
-import { RouterLink, ActivatedRoute } from '@angular/router';
-import { BooksFacadeService } from '../services/books-facade-service';
 import { FilterService } from '../services/filter-service';
 
 @Component({
@@ -18,57 +17,56 @@ import { FilterService } from '../services/filter-service';
 export class Browse implements OnInit {
   genreList: GenreData[] = [];
   booksList = signal<BookData[]>([]);
-  selectedGenre: string = "All Books";
-  searchedBooks = computed(() => {
-    const keyword = this.filterService.debouncedFilterText().toLowerCase();
+  selectedGenre: string = 'All Books';
+  searchedBooks = computed(() => this.booksList());
 
-    return this.booksList().filter(book =>
-      book.title.toLowerCase().includes(keyword) ||
-      book.authorNames?.some(author => author.toLowerCase().includes(keyword))
-    );
-  });
-
-  constructor(private genresService: GenresService,
+  constructor(
+    private genresService: GenresService,
     private ebooksService: EbooksService,
     private bookcopiesService: BookCopiesService,
-    private booksFacadeService: BooksFacadeService,
-    private route: ActivatedRoute,
-  private filterService: FilterService) {
-    
+    private filterService: FilterService
+  ) {
+    effect((onCleanup) => {
+      const keyword = this.filterService.debouncedFilterText();
+      const request = keyword
+        ? forkJoin([
+          this.ebooksService.getBookByKeyword(keyword),
+          this.bookcopiesService.getBookByKeyword(keyword)
+        ])
+        : forkJoin([
+          this.ebooksService.getAllEbooks(),
+          this.bookcopiesService.getAllBooks()
+        ]);
+
+      const subscription = request.subscribe(([ebooks, bookCopies]) => {
+        this.booksList.set([...ebooks, ...bookCopies]);
+      });
+
+      onCleanup(() => subscription.unsubscribe());
+    });
   }
 
   ngOnInit(): void {
     this.genresService.getAllGenres().subscribe((data) => {
       this.genreList = data;
     });
-    this.filterBooks("");
   }
 
-  filterBooks(text: string | null) {
-    if (!text) {
-      this.selectedGenre = 'All Books';
-      this.booksList.set([]);
-      this.ebooksService.getAllEbooks().subscribe((data) => {
-        this.booksList.update(prevItem => [...prevItem, ...data]);
-      }
-      )
+  filterBooks(text: string | null): void {
+    this.selectedGenre = text || 'All Books';
 
-      this.bookcopiesService.getAllBooks().subscribe((data) => {
-        this.booksList.update(prevItem => [...prevItem, ...data]);
-      }
-      )
-    }
-    else {
-      this.selectedGenre = text;
-      this.booksList.set([]);
-      this.ebooksService.getBooksByGenre(text).subscribe((data) => {
-        this.booksList.update(prevItem => [...prevItem, ...data]);
-      })
+    const request = text
+      ? forkJoin([
+        this.ebooksService.getBooksByGenre(text),
+        this.bookcopiesService.getBooksByGenre(text)
+      ])
+      : forkJoin([
+        this.ebooksService.getAllEbooks(),
+        this.bookcopiesService.getAllBooks()
+      ]);
 
-      this.bookcopiesService.getBooksByGenre(text).subscribe((data) => {
-        this.booksList.update(prevItem => [...prevItem, ...data]);
-      })
-    }
-
+    request.subscribe(([ebooks, bookCopies]) => {
+      this.booksList.set([...ebooks, ...bookCopies]);
+    });
   }
 }
