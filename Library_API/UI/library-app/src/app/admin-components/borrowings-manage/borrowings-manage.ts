@@ -1,17 +1,15 @@
-import { Component, OnInit, signal, computed, effect } from '@angular/core';
+import { Component, OnInit, signal, computed } from '@angular/core';
 import { UserService } from '../../services/user-service';
 import { BookData } from '../../interfaces/book-data';
-import { Router, RouterLink } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { FilterService } from '../../services/filter-service';
-import { LibraryData } from '../../interfaces/library-data';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { UserData } from '../../interfaces/user-data';
-import { BorrowData} from '../../interfaces/borrow-data';
+import { BorrowData } from '../../interfaces/borrow-data';
 import { BookCopiesService } from '../../services/book-copies-service';
 import { BorrowingsService } from '../../services/borrowings-service';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatAutocompleteModule, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
-import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 
 @Component({
   selector: 'app-borrowings-manage',
@@ -20,13 +18,10 @@ import { FormBuilder, FormControl, ReactiveFormsModule, Validators } from '@angu
   templateUrl: './borrowings-manage.html',
   styleUrl: './borrowings-manage.css',
 })
-export class BorrowingsManage {
+export class BorrowingsManage implements OnInit {
   usersList = signal<UserData[]>([]);
   bookList = signal<BookData[]>([]);
   borrowingsList = signal<BorrowData[]>([]);
-
-  user = new FormControl('')
-  book = new FormControl('')
 
   public filteredUsersList = computed(() => this.usersList()
     .filter(user => user.userName.toLowerCase()
@@ -34,11 +29,17 @@ export class BorrowingsManage {
 
   public filteredBooksList = computed(() => this.bookList()
     .filter(book => book.title.toLowerCase()
-      .includes(this.filterService.debouncedFilterBooks().toLowerCase())));
+      .includes(this.filterService.debouncedFilterBook().toLowerCase())));
 
-  public filteredBorrowingsList = computed(()=> this.borrowingsList()
-    .filter(borrowing => borrowing.bookTitle.toLowerCase()
-    .includes(this.filterService.debouncedFilterBorrowing().toLowerCase())));
+  public filteredBorrowingsList = computed(() => {
+    const userFilter = this.filterService.debouncedFilterUsers().toLowerCase();
+    const bookFilter = this.filterService.debouncedFilterBook().toLowerCase();
+
+    return this.borrowingsList().filter(borrowing =>
+      borrowing.userName.toLowerCase().includes(userFilter) &&
+      borrowing.bookTitle.toLowerCase().includes(bookFilter)
+    );
+  });
   constructor(private userService: UserService,
     private bookCopiesService: BookCopiesService,
     private borrowingsService: BorrowingsService,
@@ -47,9 +48,17 @@ export class BorrowingsManage {
   }
 
   ngOnInit(): void {
-    this.userService.getAllUsers().subscribe((data) => {
-      this.usersList.set([...this.usersList(), ...data]);
-    })
+    this.userService.getAllUsers().subscribe(data => {
+      this.usersList.set(data);
+    });
+
+    this.bookCopiesService.getAllBooks().subscribe((data) => {
+      this.bookList.set(data);
+    });
+
+    this.borrowingsService.getAllBorrowings().subscribe(data => {
+      this.borrowingsList.set(data);
+    });
   }
 
   deleteBorrowing(borrowingId: string): void {
@@ -63,38 +72,4 @@ export class BorrowingsManage {
     });
   }
 
-  selectUser(event: MatAutocompleteSelectedEvent) {
-    this.user.setValue(event.option.value);
-  }
-  selectBook(event: MatAutocompleteSelectedEvent) {
-    this.book.setValue(event.option.value);
-  }
-
-  searchByUser(): void {
-    const currentUser = this.user.value;
-
-    if (!currentUser) {
-      this.borrowingsList.set([]);
-      return;
-    }
-
-    this.borrowingsService.getborrowingByUser(currentUser).subscribe((data) => {
-      const borrowings = Array.isArray(data) ? data : [data];
-      this.borrowingsList.set([...this.borrowingsList(), ...borrowings]);
-    });
-  }
-
-  searchByBook(): void {
-    const currentBook = this.book.value;
-
-    if (!currentBook) {
-      this.borrowingsList.set([]);
-      return;
-    }
-
-    this.borrowingsService.getborrowingByBook(currentBook).subscribe((data) => {
-      const borrowings = Array.isArray(data) ? data : [data];
-      this.borrowingsList.set([...this.borrowingsList(), ...borrowings]);
-    });
-  }
 }

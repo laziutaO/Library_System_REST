@@ -18,6 +18,10 @@ export class BorrowingsService {
     return this.http.get<BorrowingResponce>(`${this.apiUrl}/${id}`)
       .pipe(map(res => res["borrowing"]));
   }
+  getAllBorrowings(): Observable<BorrowData[]> {
+    return this.http.get<BorrowingsResponce>(this.apiUrl)
+      .pipe(map(res => res["borrowings"]));
+  }
   getborrowingByUser(userId: string): Observable<BorrowData[]> {
     return this.http.get<BorrowingsResponce>(`${this.apiUrl}/user`,
       { params: { userId } }

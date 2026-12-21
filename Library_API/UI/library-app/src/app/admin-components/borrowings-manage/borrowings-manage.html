@@ -1,39 +1,37 @@
 <div id="container">
     <section id="options">
         <a class ="add-button" [routerLink]="['add']">Add Borrowing</a>
-        <form class="search-bar">
-        <input type="text" placeholder="Search borrowings by user" [value]="filterService.filterBorrowing()"
-            (input)="filterService.filterBorrowing.set($any($event.target).value)">
-    </form>
     </section>
     <form>
     <section class="input-chips">
-        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectUser($event)">
-            @for (user of filteredUsersList(); track user) {
+        <mat-autocomplete #userAuto="matAutocomplete">
+            @for (user of filteredUsersList(); track user.id) {
             <mat-option [value]="user.userName">{{user.userName}}</mat-option>
             }
         </mat-autocomplete>
         <mat-form-field>
             <input type="text" placeholder="Search borrowings by user" [value]="filterService.filterUsers()"
-            (input)="filterService.filterUsers.set($any($event.target).value)">
+            (input)="filterService.filterUsers.set($any($event.target).value)"
+            [matAutocomplete]="userAuto">
         </mat-form-field>
-        <!--<button class="alter-button" (click)="deleteBorrowing(borrowing.id)">Delete</button>-->
     </section>
     <section class="input-chips">
-        <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectBook($event)">
-            @for (book of filteredBooksList(); track book) {
+        <mat-autocomplete #bookAuto="matAutocomplete">
+            @for (book of filteredBooksList(); track book.id) {
             <mat-option [value]="book.title">{{book.title}}</mat-option>
             }
         </mat-autocomplete>
         <mat-form-field>
             <input type="text" placeholder="Search borrowings by book" [value]="filterService.filterBookBorrowing()"
-            (input)="filterService.filterBookBorrowing.set($any($event.target).value)">
+            (input)="filterService.filterBookBorrowing.set($any($event.target).value)"
+            [matAutocomplete]="bookAuto">
         </mat-form-field>
     </section>
 </form>
     <table class="book-table">
         <tr>
             <th>Book Title</th>
+            <th>User Name</th>
             <th>Library Name</th>
             <th>Borrowed Date</th>
             <th>Due Date</th>
@@ -44,6 +42,7 @@
         @for(borrowing of filteredBorrowingsList(); track borrowing.id){
         <tr>
             <td>{{borrowing.bookTitle}}</td>
+            <td>{{borrowing.userName}}</td>
             <td>{{borrowing.libraryName}}</td>
             <td>{{borrowing.borrowedDate}}</td>
             <td>{{borrowing.dueDate}}</td>
